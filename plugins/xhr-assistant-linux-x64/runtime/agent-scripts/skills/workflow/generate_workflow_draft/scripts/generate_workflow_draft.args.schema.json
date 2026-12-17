@@ -1,0 +1,183 @@
+{
+  "type": "object",
+  "description": "Inputs for generate_workflow_draft.py only. For that script supply name, app_id, event_key, request_intent_english and exactly one complete plan. Do not put path, command or another args envelope here. Catalog helper scripts take an empty args object. Values must come from the user request and live catalogs.",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "app_id": {
+      "type": "string"
+    },
+    "event_key": {
+      "type": "string"
+    },
+    "request_intent_english": {
+      "type": "string"
+    },
+    "reminder_plan_json": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "type": "string"
+        },
+        "date_field_key": {
+          "type": "string"
+        },
+        "reminders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "timing": {
+                "type": "object",
+                "properties": {
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "BEFORE",
+                      "ON",
+                      "AFTER"
+                    ]
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "DAYS",
+                      "WEEKS",
+                      "MONTHS"
+                    ]
+                  }
+                },
+                "required": [
+                  "operator"
+                ]
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "EMAIL",
+                  "IN_APP"
+                ]
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "timing",
+              "channel",
+              "actors",
+              "title",
+              "content"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "timezone",
+        "reminders"
+      ],
+      "description": "Supply a complete structured object."
+    },
+    "approval_plan_json": {
+      "type": "object",
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "string",
+                "description": "Required exact actor_key copied from the live approver catalog for this level. A label never assigns an approver."
+              }
+            },
+            "required": [
+              "label",
+              "actor"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "otherwise": {
+          "type": "string",
+          "enum": [
+            "AUTO_APPROVE"
+          ]
+        },
+        "then": {
+          "type": "string",
+          "enum": [
+            "AUTO_APPROVE"
+          ],
+          "description": "Use instead of otherwise when the condition leads to automatic approval; the approvals then apply when the condition is false."
+        }
+      },
+      "required": [
+        "approvals"
+      ],
+      "description": "Complete approval plan with every ordered approval actor/label. Conditional with approvals when the condition holds: include condition and otherwise:'AUTO_APPROVE'. Conditional with automatic approval when the condition holds: include condition and then:'AUTO_APPROVE'; the approvals run otherwise. Keep the user's condition as stated, never negated. Unconditional sequential approvals (every request goes through each level): omit condition, otherwise and then; never invent a condition the user did not state. Use instead of steps_json and trigger_json; never combine these transports.",
+      "additionalProperties": false
+    },
+    "steps_json": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "Legacy handwritten graph only. Omit entirely when using approval_plan_json or reminder_plan_json."
+    },
+    "trigger_json": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "string",
+          "description": "Serialized JSON matching the same object schema."
+        }
+      ],
+      "description": "Legacy trigger only. Omit for compact plans and EVENT workflows; date configuration belongs only to DATE_BASED workflows."
+    },
+    "workflow_request_text": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "app_id",
+    "event_key",
+    "request_intent_english"
+  ]
+}
